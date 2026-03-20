@@ -2,8 +2,6 @@ package fr.xephi.authme.service;
 
 import ch.jalu.injector.annotations.NoFieldScan;
 import com.earth2me.essentials.Essentials;
-import com.onarandombox.MultiverseCore.MultiverseCore;
-import com.onarandombox.MultiverseCore.api.MVWorldManager;
 import fr.xephi.authme.ConsoleLogger;
 import fr.xephi.authme.output.ConsoleLoggerFactory;
 import org.bukkit.Location;
@@ -25,7 +23,7 @@ public class PluginHookService {
     private final PluginManager pluginManager;
     private Essentials essentials;
     private Plugin cmi;
-    private MultiverseCore multiverse;
+    private Plugin multiverse;
 
     /**
      * Constructor.
@@ -85,9 +83,17 @@ public class PluginHookService {
      */
     public Location getMultiverseSpawn(World world) {
         if (multiverse != null) {
-            MVWorldManager manager = multiverse.getMVWorldManager();
-            if (manager.isMVWorld(world)) {
-                return manager.getMVWorld(world).getSpawnLocation();
+            try {
+                Object manager = multiverse.getClass().getMethod("getMVWorldManager").invoke(multiverse);
+                boolean isMvWorld = (boolean) manager.getClass().getMethod("isMVWorld", World.class).invoke(manager, world);
+                if (isMvWorld) {
+                    Object mvWorld = manager.getClass().getMethod("getMVWorld", World.class).invoke(manager, world);
+                    if (mvWorld != null) {
+                        return (Location) mvWorld.getClass().getMethod("getSpawnLocation").invoke(mvWorld);
+                    }
+                }
+            } catch (Exception | NoClassDefFoundError ignored) {
+                // Plugin API mismatch: treat as unavailable and use default spawn logic.
             }
         }
         return null;
@@ -149,7 +155,7 @@ public class PluginHookService {
      */
     public void tryHookToMultiverse() {
         try {
-            multiverse = getPlugin(pluginManager, "Multiverse-Core", MultiverseCore.class);
+            multiverse = getPlugin(pluginManager, "Multiverse-Core", Plugin.class);
         } catch (Exception | NoClassDefFoundError ignored) {
             multiverse = null;
         }

@@ -17,7 +17,6 @@ import net.luckperms.api.node.types.InheritanceNode;
 import net.luckperms.api.query.QueryMode;
 import net.luckperms.api.query.QueryOptions;
 import org.bukkit.OfflinePlayer;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
 import java.util.List;
@@ -204,7 +203,6 @@ public class LuckPermsHandler implements PermissionHandler {
         }
     }
 
-    @NotNull
     private InheritanceNode buildGroupNode(UserGroup group) {
         ContextSetFactory contextSetFactory = luckPerms.getContextManager().getContextSetFactory();
         InheritanceNode.Builder builder = InheritanceNode.builder(group.getGroupName());

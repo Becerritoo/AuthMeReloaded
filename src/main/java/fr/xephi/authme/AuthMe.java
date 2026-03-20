@@ -51,6 +51,9 @@ import static fr.xephi.authme.util.Utils.isClassLoaded;
  * The AuthMe main class.
  */
 public class AuthMe extends JavaPlugin {
+    static {
+        configureSlf4jSimpleLoggerDefaults();
+    }
 
     // Constants
     private static final String PLUGIN_NAME = "AuthMeReloaded";
@@ -74,6 +77,17 @@ public class AuthMe extends JavaPlugin {
      * Constructor.
      */
     public AuthMe() {
+    }
+
+    private static void configureSlf4jSimpleLoggerDefaults() {
+        setIfAbsent("org.slf4j.simpleLogger.logFile", "System.out");
+        setIfAbsent("org.slf4j.simpleLogger.log.fr.xephi.authme.libs.com.zaxxer.hikari", "warn");
+    }
+
+    private static void setIfAbsent(String key, String value) {
+        if (System.getProperty(key) == null) {
+            System.setProperty(key, value);
+        }
     }
 
     /*
