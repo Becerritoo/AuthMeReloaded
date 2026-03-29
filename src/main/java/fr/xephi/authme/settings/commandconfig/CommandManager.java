@@ -38,6 +38,8 @@ public class CommandManager implements Reloadable {
     private WrappedTagReplacer<Command, Player> onSessionLoginCommands;
     private WrappedTagReplacer<OnLoginCommand, Player> onFirstLoginCommands;
     private WrappedTagReplacer<Command, Player> onRegisterCommands;
+    private WrappedTagReplacer<Command, Player> onFailedRegisterCommands;
+    private WrappedTagReplacer<Command, Player> onFailedLoginCommands;
     private WrappedTagReplacer<Command, Player> onUnregisterCommands;
     private WrappedTagReplacer<Command, Player> onLogoutCommands;
 
@@ -67,6 +69,24 @@ public class CommandManager implements Reloadable {
      */
     public void runCommandsOnRegister(Player player) {
         executeCommands(player, onRegisterCommands.getAdaptedItems(player));
+    }
+
+    /**
+     * Runs the configured commands for when a player fails to register.
+     *
+     * @param player the player who failed to register
+     */
+    public void runCommandsOnFailedRegister(Player player) {
+        executeCommands(player, onFailedRegisterCommands.getAdaptedItems(player));
+    }
+
+    /**
+     * Runs the configured commands for when a player fails to log in.
+     *
+     * @param player the player who failed to log in
+     */
+    public void runCommandsOnFailedLogin(Player player) {
+        executeCommands(player, onFailedLoginCommands.getAdaptedItems(player));
     }
 
     /**
@@ -168,6 +188,8 @@ public class CommandManager implements Reloadable {
         onFirstLoginCommands = newOnLoginCmdReplacer(commandConfig.getOnFirstLogin());
         onSessionLoginCommands = newReplacer(commandConfig.getOnSessionLogin());
         onRegisterCommands = newReplacer(commandConfig.getOnRegister());
+        onFailedRegisterCommands = newReplacer(commandConfig.getOnFailedRegister());
+        onFailedLoginCommands = newReplacer(commandConfig.getOnFailedLogin());
         onUnregisterCommands = newReplacer(commandConfig.getOnUnregister());
         onLogoutCommands = newReplacer(commandConfig.getOnLogout());
     }

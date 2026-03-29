@@ -13,6 +13,10 @@ onRegister:
         command: 'log %p (%ip, %country) registered'
         executor: CONSOLE
         delay: 100
+onFailedRegister:
+    notify:
+        command: 'msg %p Could not register'
+        executor: CONSOLE
 onLogin:
     welcome:
         command: 'msg %p Welcome back'
@@ -36,6 +40,10 @@ onLogin:
         ifNumberOfAccountsAtLeast: 5
         ifNumberOfAccountsLessThan: 20
         delay: 240
+onFailedLogin:
+    notify:
+        command: 'msg %p Login failed'
+        executor: CONSOLE
 onSessionLogin:
     welcome:
         command: 'msg %p Session login!'

@@ -12,6 +12,7 @@ import fr.xephi.authme.process.register.executors.RegistrationMethod;
 import fr.xephi.authme.process.register.executors.RegistrationParameters;
 import fr.xephi.authme.service.BukkitService;
 import fr.xephi.authme.service.CommonService;
+import fr.xephi.authme.settings.commandconfig.CommandManager;
 import fr.xephi.authme.settings.properties.RegistrationSettings;
 import fr.xephi.authme.settings.properties.RestrictionSettings;
 import fr.xephi.authme.util.InternetProtocolUtils;
@@ -39,6 +40,8 @@ public class AsyncRegister implements AsynchronousProcess {
     private CommonService service;
     @Inject
     private SingletonStore<RegistrationExecutor> registrationExecutorFactory;
+    @Inject
+    private CommandManager commandManager;
 
     AsyncRegister() {
     }
@@ -51,11 +54,17 @@ public class AsyncRegister implements AsynchronousProcess {
      * @param <P>        parameters type
      */
     public <P extends RegistrationParameters> void register(RegistrationMethod<P> variant, P parameters) {
-        if (preRegisterCheck(variant, parameters.getPlayer())) {
-            RegistrationExecutor<P> executor = registrationExecutorFactory.getSingleton(variant.getExecutorClass());
-            if (executor.isRegistrationAdmitted(parameters)) {
-                executeRegistration(parameters, executor);
-            }
+        Player player = parameters.getPlayer();
+        if (!preRegisterCheck(variant, player)) {
+            runFailedRegistrationCommands(player);
+            return;
+        }
+
+        RegistrationExecutor<P> executor = registrationExecutorFactory.getSingleton(variant.getExecutorClass());
+        if (executor.isRegistrationAdmitted(parameters)) {
+            executeRegistration(parameters, executor);
+        } else {
+            runFailedRegistrationCommands(player);
         }
     }
 
@@ -103,7 +112,12 @@ public class AsyncRegister implements AsynchronousProcess {
             executor.executePostPersistAction(parameters);
         } else {
             service.send(parameters.getPlayer(), MessageKey.ERROR);
+            runFailedRegistrationCommands(parameters.getPlayer());
         }
+    }
+
+    private void runFailedRegistrationCommands(Player player) {
+        bukkitService.scheduleSyncTaskFromOptionallyAsyncTask(() -> commandManager.runCommandsOnFailedRegister(player));
     }
 
     /**

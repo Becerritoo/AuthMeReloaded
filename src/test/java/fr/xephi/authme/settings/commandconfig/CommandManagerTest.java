@@ -254,6 +254,36 @@ public class CommandManagerTest {
     }
 
     @Test
+    public void shouldExecuteCommandsOnFailedLogin() {
+        // given
+        copyJarFileAsCommandsYml(TEST_FILES_FOLDER + "commands.complete.yml");
+        initManager();
+
+        // when
+        manager.runCommandsOnFailedLogin(player);
+
+        // then
+        verify(bukkitService).dispatchConsoleCommand("msg Bobby Login failed");
+        verifyNoMoreInteractions(bukkitService);
+        verifyNoInteractions(geoIpService);
+    }
+
+    @Test
+    public void shouldExecuteCommandsOnFailedRegister() {
+        // given
+        copyJarFileAsCommandsYml(TEST_FILES_FOLDER + "commands.complete.yml");
+        initManager();
+
+        // when
+        manager.runCommandsOnFailedRegister(player);
+
+        // then
+        verify(bukkitService).dispatchConsoleCommand("msg Bobby Could not register");
+        verifyNoMoreInteractions(bukkitService);
+        verifyNoInteractions(geoIpService);
+    }
+
+    @Test
     public void shouldExecuteCommandOnLogout() {
         // given
         copyJarFileAsCommandsYml(TEST_FILES_FOLDER + "commands.complete.yml");

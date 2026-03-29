@@ -52,7 +52,7 @@ public final class CommandSettingsHolder implements SettingsHolder {
             "    delay: 200",
             "",
             "Supported command events: onLogin, onSessionLogin, onFirstLogin, onJoin, onLogout, onRegister, "
-                + "onUnregister",
+                + "onFailedLogin, onFailedRegister, onUnregister",
             "",
             "For onLogin and onFirstLogin, you can use 'ifNumberOfAccountsLessThan' and 'ifNumberOfAccountsAtLeast'",
             "to specify limits to how many accounts a player can have (matched by IP) for a command to be run:",
@@ -73,5 +73,9 @@ public final class CommandSettingsHolder implements SettingsHolder {
             "The commands are not run if a player that was not logged in quits the server.",
             "Note: if your server crashes, these commands won't be run, so don't rely on them to undo",
             "'onLogin' commands that would be dangerous for non-logged in players to have!");
+        conf.setComment("onFailedLogin",
+            "Commands to run whenever a player fails to log in (e.g. wrong password).");
+        conf.setComment("onFailedRegister",
+            "Commands to run whenever a player fails to register.");
     }
 }

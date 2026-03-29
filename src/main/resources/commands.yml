@@ -31,7 +31,8 @@
 #     executor: PLAYER
 #     delay: 200
 # 
-# Supported command events: onLogin, onSessionLogin, onFirstLogin, onJoin, onLogout, onRegister, onUnregister
+# Supported command events: onLogin, onSessionLogin, onFirstLogin, onJoin, onLogout, onRegister,
+# onFailedLogin, onFailedRegister, onUnregister
 # 
 # For onLogin and onFirstLogin, you can use 'ifNumberOfAccountsLessThan' and 'ifNumberOfAccountsAtLeast'
 # to specify limits to how many accounts a player can have (matched by IP) for a command to be run:
@@ -49,6 +50,10 @@ onLogin: {}
 # Note: if your server crashes, these commands won't be run, so don't rely on them to undo
 # 'onLogin' commands that would be dangerous for non-logged in players to have!
 onLogout: {}
+# Commands to run whenever a player fails to log in (e.g. wrong password)
+onFailedLogin: {}
+# Commands to run whenever a player fails to register
+onFailedRegister: {}
 onRegister: {}
 onSessionLogin: {}
 # Commands to run whenever a player is unregistered (by himself, or by an admin)

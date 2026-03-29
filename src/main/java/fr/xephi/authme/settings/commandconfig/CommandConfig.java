@@ -15,6 +15,8 @@ public class CommandConfig {
     private Map<String, Command> onSessionLogin = new LinkedHashMap<>();
     private Map<String, OnLoginCommand> onFirstLogin = new LinkedHashMap<>();
     private Map<String, Command> onRegister = new LinkedHashMap<>();
+    private Map<String, Command> onFailedRegister = new LinkedHashMap<>();
+    private Map<String, Command> onFailedLogin = new LinkedHashMap<>();
     private Map<String, Command> onUnregister = new LinkedHashMap<>();
     private Map<String, Command> onLogout = new LinkedHashMap<>();
 
@@ -56,6 +58,22 @@ public class CommandConfig {
 
     public void setOnRegister(Map<String, Command> onRegister) {
         this.onRegister = onRegister;
+    }
+
+    public Map<String, Command> getOnFailedRegister() {
+        return onFailedRegister;
+    }
+
+    public void setOnFailedRegister(Map<String, Command> onFailedRegister) {
+        this.onFailedRegister = onFailedRegister;
+    }
+
+    public Map<String, Command> getOnFailedLogin() {
+        return onFailedLogin;
+    }
+
+    public void setOnFailedLogin(Map<String, Command> onFailedLogin) {
+        this.onFailedLogin = onFailedLogin;
     }
 
     public Map<String, Command> getOnUnregister() {
