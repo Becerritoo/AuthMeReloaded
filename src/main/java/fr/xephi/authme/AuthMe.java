@@ -32,9 +32,13 @@ import fr.xephi.authme.settings.properties.SecuritySettings;
 import fr.xephi.authme.task.CleanupTask;
 import fr.xephi.authme.task.purge.PurgeService;
 import fr.xephi.authme.util.ExceptionUtils;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.Server;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -124,7 +128,8 @@ public class AuthMe extends JavaPlugin {
         logger = ConsoleLoggerFactory.get(AuthMe.class);
 
         // Check server version
-        if (!isClassLoaded("org.spigotmc.event.player.PlayerSpawnLocationEvent")
+        if (!(isClassLoaded("org.spigotmc.event.player.AsyncPlayerSpawnLocationEvent")
+            || isClassLoaded("org.spigotmc.event.player.PlayerSpawnLocationEvent"))
             || !isClassLoaded("org.bukkit.event.player.PlayerInteractAtEntityEvent")) {
             logger.warning("You are running an unsupported server version (" + getServerNameVersionSafe() + "). "
                 + "AuthMe requires Spigot 1.8.X or later!");
@@ -274,14 +279,55 @@ public class AuthMe extends JavaPlugin {
             pluginManager.registerEvents(injector.getSingleton(PlayerListener19.class), this);
         }
 
-        // Try to register 1.9 spigot player listeners
-        if (isClassLoaded("org.spigotmc.event.player.PlayerSpawnLocationEvent")) {
-            pluginManager.registerEvents(injector.getSingleton(PlayerListener19Spigot.class), this);
-        }
+        // Register spawn-location listener (prefer Async event where available)
+        registerSpawnLocationListener(injector, pluginManager);
 
         // Register listener for 1.11 events if available
         if (isClassLoaded("org.bukkit.event.entity.EntityAirChangeEvent")) {
             pluginManager.registerEvents(injector.getSingleton(PlayerListener111.class), this);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void registerSpawnLocationListener(Injector injector, PluginManager pluginManager) {
+        PlayerListener19Spigot spawnLocationListener = injector.getSingleton(PlayerListener19Spigot.class);
+
+        if (registerSpawnLocationEventByName(pluginManager, spawnLocationListener,
+            "org.spigotmc.event.player.AsyncPlayerSpawnLocationEvent")) {
+            return;
+        }
+
+        registerSpawnLocationEventByName(pluginManager, spawnLocationListener,
+            "org.spigotmc.event.player.PlayerSpawnLocationEvent");
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean registerSpawnLocationEventByName(
+        PluginManager pluginManager,
+        PlayerListener19Spigot spawnLocationListener,
+        String eventClassName
+    ) {
+        if (!isClassLoaded(eventClassName)) {
+            return false;
+        }
+
+        try {
+            Class<? extends Event> eventClass = (Class<? extends Event>) Class.forName(eventClassName)
+                .asSubclass(Event.class);
+            Listener listenerShim = new Listener() {
+            };
+            EventExecutor executor = (ignored, event) -> spawnLocationListener.onPlayerSpawn(event);
+            pluginManager.registerEvent(eventClass, listenerShim, EventPriority.HIGH, executor, this, false);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError e) {
+            if (logger != null) {
+                logger.warning("Failed to register spawn location listener for " + eventClassName + ": "
+                    + e.getMessage());
+            } else {
+                getLogger().warning("Failed to register spawn location listener for " + eventClassName + ": "
+                    + e.getMessage());
+            }
+            return false;
         }
     }
 
